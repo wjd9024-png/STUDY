@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binding Inline Styles</title>
+  <style>
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <!-- Binding to Objects -->
+    <div style="color: crimson; font-size: 50px;">Text</div>
+
+    <!-- [실습 포인트/힌트] :style="{ CSS속성: 값 }" - 속성 이름은 카멜 케이스(fontSize), 숫자에는 단위를 붙여야 함 -->
+    <!-- TODO: 글자색은 activeColor, 글자 크기는 fontSize + 'px'로 :style을 작성하세요. (첫 번째 div와 같은 모양) -->
+    <div :style ="{color : activeColor, fontSize: fontSize + 'px'}">Text</div>
+
+    <!-- TODO: 같은 스타일을 케밥 케이스('font-size')로 작성하세요. (하이픈이 있으면 따옴표 필요) -->
+    <div :style ="{ color : activeColor, 'font-size': fontSize + 'px' }">Text</div>
+
+    <!-- TODO: styleObj를 :style에 바인딩하세요. -->
+    <div :style="styleObj">Text</div>
+
+    <!-- Binding to Arrays -->
+    <!-- [실습 포인트/힌트] 여러 스타일 객체를 배열로 묶으면 뒤 객체가 같은 속성을 덮어씀 -->
+    <!-- TODO: styleObj, styleObj2를 배열로 바인딩하세요. (결과: 파란 글자 + 테두리) -->
+    <div :style="[styleObj, styleObj2]">Text</div>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    const app = createApp({
+      setup() {
+        const activeColor = ref('crimson')
+        const fontSize = ref(50)
+        const styleObj = ref({
+          color: activeColor,
+          fontSize: fontSize.value + 'px'
+        })
+        const styleObj2 = ref({
+          color: 'blue',
+          border: '1px solid black'
+        })
+        return {
+          activeColor,
+          fontSize,
+          styleObj,
+          styleObj2
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

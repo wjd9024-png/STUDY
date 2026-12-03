@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>v-model 활용</title>
+  <style>
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <!-- single checkbox -->
+    <!-- [실습 포인트/힌트] 체크박스 하나에 v-model을 연결하면 true / false -->
+    <!-- TODO: 체크박스를 checked와 v-model로 연결하세요. -->
+    <input v-model="checked" type="checkbox" id="checkbox">
+    <label for="checkbox">{{ checked }}</label>
+
+    <!-- multiple checkbox -->
+    <!-- [실습 포인트/힌트] 여러 체크박스를 같은 배열에 연결하면, 체크된 항목의 value가 배열에 담김 -->
+    <div>Checked names: {{ checkedNames }}</div>
+
+    <!-- TODO: 두 체크박스를 모두 checkedNames와 v-model로 연결하세요. -->
+    <input v-model="checkedNames" type="checkbox" id="alice" value="Alice">
+    <label for="alice">Alice</label>
+
+    <input v-model="checkedNames" type="checkbox" id="bella" value="Bella">
+    <label for="bella">Bella</label>
+
+    <!-- single select -->
+    <div>Selected: {{ selected }}</div>
+
+    <!-- TODO: select를 selected와 v-model로 연결하세요. -->
+    <select v-model="selected">
+      <option disabled value="">Please select one</option>
+      <option>Alice</option>
+      <option>Bella</option>
+      <option>Cathy</option>
+    </select>
+
+    <!-- v-model modifiers -->
+    <!-- .lazy : 입력을 마치고 포커스를 옮길 때(change) 반영 -->
+    <!-- TODO: msg와 v-model.lazy로 연결하세요. -->
+    <input v-model.lazy="msg">
+    <p>lazy: {{ msg }}</p>
+
+    <!-- .number : 입력값을 숫자로 변환 -->
+    <!-- TODO: age와 v-model.number로 연결하세요. (@change="checkType"은 그대로 유지) -->
+    <input v-model.number="age" @change="checkType">
+    <p>number: {{ age }} / age + 1 = {{ age + 1 }}</p>
+
+    <!-- .trim : 앞뒤 공백 제거 -->
+    <!-- TODO: title과 v-model.trim으로 연결하세요. (@change="checkType"은 그대로 유지) -->
+    <input v-model.trim="title" @change="checkType">
+    <p>trim: [{{ title }}]</p>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    const app = createApp({
+      setup() {
+        const checked = ref(false)
+        // [실습 포인트/힌트] 여러 체크박스의 값을 모을 배열이므로 초기값은 빈 배열
+        const checkedNames = ref([])
+        const selected = ref('')
+
+        const msg = ref('')
+        const age = ref(20)
+        const title = ref('')
+        const checkType = function () {
+          // .number를 빼고 입력하면 typeof가 string, age + 1이 '201'처럼 문자열 연결이 됨
+          console.log('age:', age.value, typeof age.value)
+          console.log('title:', `[${title.value}]`)
+        }
+
+        return {
+          checked,
+          checkedNames,
+          selected,
+          msg,
+          age,
+          title,
+          checkType
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

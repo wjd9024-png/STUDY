@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>v-for with key</title>
+</head>
+
+<body>
+  <div id="app">
+    <!-- 각 input에 이름과 같은 글자를 입력한 뒤 "맨 앞 삭제" 클릭 -->
+    <button @click="items.shift()">맨 앞 삭제</button>
+
+    <!-- key=index: 이름은 당겨지지만 input 값은 제자리에 남음 -->
+    <h3>key=index</h3>
+    <div v-for="(item, index) in items" :key="index">
+      {{ item.name }} <input>
+    </div>
+
+    <!-- key=id: 이름과 input 값이 함께 사라짐 -->
+    <h3>key=id</h3>
+    <div v-for="item in items" :key="item.id">
+      {{ item.name }} <input>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    const app = createApp({
+      setup() {
+        let id = 0
+
+        const items = ref([
+          { id: id++, name: 'Alice' },
+          { id: id++, name: 'Bella' },
+          { id: id++, name: 'Cathy' }
+        ])
+
+        return { items }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

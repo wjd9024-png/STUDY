@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conditional Rendering</title>
+</head>
+
+<body>
+  <div id="app">
+    <!-- if else -->
+    <!-- [실습 포인트/힌트] v-else는 바로 앞 형제 요소의 v-if와 짝을 이룸 (사이에 다른 요소가 있으면 안 됨) -->
+    <!-- TODO: isSeen이 true면 첫 번째 p를, 아니면 두 번째 p를 보여 주세요. -->
+    <p v-if="isSeen">true일때 보여요</p>
+    <p v-else>false일때 보여요</p>
+    <button @click="isSeen">토글</button>
+
+    <!-- else if -->
+    <!-- TODO: name이 'Alice', 'Bella', 'Cathy'일 때 각각 해당 div를, 셋 다 아니면 마지막 div를 보여 주세요. -->
+    <!-- 결과: 아무것도 고치지 않으면 'Cathy입니다' 하나만 보임 -->
+    <div v-if="name === 'Alice'">Alice입니다</div>
+    <div v-else-if="name === 'Bella'">Bella입니다</div>
+    <div v-else-if="name === 'Cathy'">Cathy입니다</div>
+    <div v-else>아무도 아닙니다.</div>
+    <hr>
+
+    <!-- v-if on <template> -->
+    <!-- [실습 포인트/힌트] 여러 요소를 한 번에 조건 처리할 때 <template>으로 감쌈 (template 자체는 화면에 그려지지 않음) -->
+    <!-- TODO: 아래 두 div를 <template v-if="...">로 감싸 name이 'Cathy'일 때만 보이게 하세요. -->
+    <template v-if="name === 'Cathy'">
+      <div>Cathy입니다</div>
+      <div>나이는 30살입니다</div>
+    </template>
+    <hr>
+
+    <!-- v-show -->
+    <!-- 개발자 도구 Elements 탭에서 style="display: none;" 확인 -->
+    <!-- TODO: isShow가 true일 때만 보이도록 v-show를 작성하세요. (v-if와 달리 요소는 항상 존재) -->
+    <div v-show="isShow">v-show</div>
+    <button @click="isShow = !isShow">v-show 토글</button>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    const app = createApp({
+      setup() {
+        const isSeen = ref(true)
+        const name = ref('Cathy')
+        const isShow = ref(false)
+
+        return {
+          isSeen,
+          name,
+          isShow
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

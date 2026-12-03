@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Watchers</title>
+</head>
+
+<body>
+  <div id="app">
+    <!-- 1 -->
+    <button @click="count++">Add 1</button>
+    <p>Count: {{ count }}</p>
+
+    <!-- 2 -->
+    <input v-model="message">
+    <p>Message length: {{ messageLength }}</p>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref, watch } = Vue
+
+    const app = createApp({
+      setup() {
+        const count = ref(0)
+        const message = ref('')
+        const messageLength = ref(0)
+
+        // [실습 포인트/힌트] watch(감시할 ref, (newValue, oldValue) => { 바뀔 때 할 일 })
+        // [실습 포인트/힌트] 감시 대상에는 .value를 붙이지 않음 (count.value X)
+        // TODO: count를 감시하며 `newValue: ${newValue}, oldValue: ${oldValue}`를 출력하세요.
+        // 결과: Add 1을 누를 때마다 newValue: 1, oldValue: 0 ...
+        watch(count, (newValue, oldValue) => {
+          console.log(`newValue: ${newValue}, oldValue: ${oldValue}`)
+        })
+
+        // TODO: message를 감시하며 새 값의 길이를 messageLength에 저장하세요.
+        // 결과: 입력할 때마다 Message length가 바뀜
+        watch(message, (newValue, oldValue) => {
+          messageLength.value = newValue.length
+        })
+        return {
+          count,
+          message,
+          messageLength
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

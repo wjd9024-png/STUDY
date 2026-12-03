@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attribute Bindings</title>
+</head>
+
+<body>
+  <div id="app">
+    <!-- [실습 포인트/힌트] v-bind:속성="값" - 따옴표 안은 문자열이 아니라 JavaScript 표현식 (setup에서 return한 이름) -->
+    <!-- TODO: img의 src를 imageSrc와 v-bind로 연결하세요. -->
+    <img v-bind:src="imageSrc">
+    <!-- TODO: a의 href를 myUrl과 v-bind로 연결하세요. -->
+    <a v-bind:href="myUrl">Move to url</a>
+    <br>
+
+    <!-- [실습 포인트/힌트] v-bind:는 콜론(:)만 남기고 줄여 쓸 수 있음 -->
+    <!-- TODO: 위 두 줄을 축약형(:src, :href)으로 다시 작성하세요. -->
+    <img :src="imageSrc">
+    <a :href="myUrl">Move to url</a>
+
+    <!-- [실습 포인트/힌트] 속성 이름 자체도 대괄호로 동적으로 지정 가능 :[속성이름변수]="값" -->
+    <!-- TODO: p의 속성 이름은 dynamicattr, 값은 dynamicValue로 연결하세요. (마우스를 올리면 Hello Vue.js 툴팁) -->
+    <p :[dynamicattr]="dynamicValue">Dynamic Attr</p>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    const app = createApp({
+      setup() {
+        const imageSrc = ref('https://picsum.photos/200')
+        const myUrl = ref('https://www.google.co.kr/')
+        const dynamicattr = ref('title')
+        const dynamicValue = ref('Hello Vue.js')
+        return {
+          imageSrc,
+          myUrl,
+          dynamicattr,
+          dynamicValue
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

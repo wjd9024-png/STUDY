@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Input Bindings</title>
+  <style>
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <!-- 1. v-bind + v-on으로 직접 양방향 연결 -->
+    <p>{{ inputText1 }}</p>
+    <!-- [실습 포인트/힌트] 보여 주기는 :value, 입력 받기는 @input -->
+    <!-- TODO: input의 value를 inputText1과 바인딩하고, input 이벤트에 onInput을 연결하세요. -->
+    <input :value="inputText1" @input="onInput" placeholder="한글로 입력해 보세요">
+
+    <!-- 2. v-model -->
+    <p>{{ inputText2 }}</p>
+    <!-- TODO: v-model로 inputText2와 연결하세요. -->
+    <input v-model="inputText2" placeholder="한글로 입력해 보세요">
+    <!-- 한글을 입력하며 두 방식의 차이 비교: v-model은 한 글자가 완성되어야 반영됨 -->
+
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    const app = createApp({
+      setup() {
+        const inputText1 = ref('')
+        const inputText2 = ref('')
+        const onInput = function (event) {
+          // TODO: 입력한 값(event.currentTarget.value)을 inputText1에 저장하세요.
+          console.log(event.currentTarget.value)
+          inputText1.value = event.currentTarget.value
+          
+        }
+
+        return {
+          inputText1,
+          onInput,
+          inputText2
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

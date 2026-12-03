@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Rendering</title>
+</head>
+
+<body>
+  <div id="app">
+    <!-- [실습 포인트/힌트] v-for="변수 in 반복할 대상" - 반복할 요소 자체에 작성 -->
+    <!-- TODO: v-for로 1부터 5까지 div를 반복해 출력하세요. (in 5) -->
+    <div v-for="number in 5">  
+      {{ number }}
+    </div>
+
+    <!-- [실습 포인트/힌트] 배열은 (요소, 인덱스) 순서 -->
+    <!-- TODO: myArr를 반복하며 '인덱스 / 이름'을 출력하세요. (결과: 0 / Alice, 1 / Bella) -->
+    <div v-for="(item, index) in myArr">
+      {{ index }} / {{ item.name }}
+    </div>
+    <div v-for="(item, index) in myArr">
+      {{ item.name }}
+    </div>    
+
+    <!-- [실습 포인트/힌트] 객체는 (값, 키, 인덱스) 순서 -->
+    <!-- TODO: myObj를 반복하며 '인덱스 / 키 / 값'을 출력하세요. (결과: 0 / name / Cathy, 1 / age / 30) -->
+    <div v-for="(value, key, index) in myObj">
+      {{ index }} / {{ key }} / {{ value }}
+    </div>
+
+    <!-- v-for on <template> --`>
+    <!-- TODO: <template v-for>로 myArr를 반복하며, 요소마다 이름 li, 나이 li, hr을 함께 출력하세요. -->
+    <ul>
+      <template v-for="item in myArr">
+        <li>{{ item.name }}</li>
+        <li>{{ item.age }}</li>
+        <hr>
+      </template>
+    </ul>
+
+    <!-- nested v-for -->
+    <!-- [실습 포인트/힌트] 바깥 v-for의 변수(item)를 안쪽 v-for에서 그대로 사용할 수 있음 -->
+    <!-- TODO: ul은 myInfo를, 그 안의 li는 item.friends를 반복하며 '이름 - 친구'를 출력하세요. -->
+    <!-- 결과: Alice - Bella, Alice - Cathy, Alice - Dan, Bella - Alice, Bella - Cathy -->
+    <ul v-for="item in myInfo">
+      <li v-for="friend in item.friends">
+        {{ item.name }} - {{ friend }}
+      </li>
+    </ul>
+
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    const app = createApp({
+      setup() {
+        const myArr = ref([
+          { name: 'Alice', age: 20 },
+          { name: 'Bella', age: 21 }
+        ])
+        const myObj = ref({
+          name: 'Cathy',
+          age: 30
+        })
+
+        // nested v-for
+        const myInfo = ref([
+          { name: 'Alice', age: 20, friends: ['Bella', 'Cathy', 'Dan'] },
+          { name: 'Bella', age: 21, friends: ['Alice', 'Cathy'] }
+        ])
+
+        return {
+          myArr,
+          myObj,
+          myInfo
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

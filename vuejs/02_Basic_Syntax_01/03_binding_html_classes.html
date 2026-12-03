@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binding HTML Classes</title>
+  <style>
+    .active {
+      color: crimson;
+    }
+
+    .text-primary {
+      color: blue;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <!-- Binding to Objects -->
+    <!-- 개발자 도구 Elements 탭에서 각 div의 class 값을 확인 -->
+    <div class="active">Text</div>
+    <!-- [실습 포인트/힌트] :class="{ 클래스이름: 조건 }" - 조건이 true일 때만 클래스가 붙음 -->
+    <!-- TODO: isActive가 true일 때만 active 클래스가 붙도록 :class를 작성하세요. -->
+    <div :class="{ active: isActive }">Text</div>
+
+    <!-- [실습 포인트/힌트] 하이픈(-)이 있는 클래스 이름은 따옴표로 감쌈, 일반 class와 함께 써도 합쳐짐 -->
+    <!-- TODO: class="static"을 유지한 채, isActive면 active, hasInfo면 text-primary가 붙도록 작성하세요. -->
+    <!-- 결과: class="static text-primary" -->
+    <div class="static" :class="{active: isActive, 'text-primary': hasInfo}">Text</div>
+
+    <!-- TODO: 위와 같은 결과를 classObj로 작성하세요. -->
+    <div class="static" :class="classObj">Text</div>
+
+    <!-- Binding to Arrays -->
+    <!-- [실습 포인트/힌트] :class="[클래스변수1, 클래스변수2]" -->
+    <!-- TODO: activeClass, infoClass를 배열로 바인딩하세요. (결과: class="active text-primary") -->
+    <div :class="[activeClass, infoClass]">Text</div>
+
+    <!-- TODO: 배열 안에 객체를 섞어 isActive일 때만 active, infoClass는 항상 붙도록 작성하세요. -->
+    <div :class ="[{active:isActive}, infoClass]">Text</div>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    const app = createApp({
+      setup() {
+        const isActive = ref(false)
+        const hasInfo = ref(true)
+        const classObj = ref({
+          active: isActive,
+          'text-primary': hasInfo
+        })
+        const activeClass = ref('active')
+        const infoClass = ref('text-primary')
+        return {
+          isActive,
+          hasInfo,
+          classObj,
+          activeClass,
+          infoClass
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>

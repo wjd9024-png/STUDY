@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Computed</title>
+</head>
+
+<body>
+  <div id="app">
+    <h2>남은 할 일</h2>
+    <p>{{ restOfTodos }}</p>
+    <p>{{ getRestOfTodos() }}</p>
+
+    <!-- todos와 상관없는 count를 바꿔 화면을 다시 그리기 => 콘솔에서 실행 횟수 비교 -->
+    <button @click="count++">+1</button>
+    <p>count: {{ count }}</p>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref, computed } = Vue
+
+    const app = createApp({
+      setup() {
+        const todos = ref([
+          { text: 'Vue 실습' },
+          { text: '자격증 공부' },
+          { text: 'TIL 작성' }
+        ])
+
+        const count = ref(0)
+
+        // computed: todos가 바뀔 때만 다시 계산 (count가 바뀌어도 캐시된 값 사용)
+        // [실습 포인트/힌트] computed(() => { return 값 }) - 아래 method의 본문과 같은 계산을 return
+        // [실습 포인트/힌트] 실행 횟수를 비교할 수 있도록 콜백 안에서 'computed 실행'을 출력
+        // TODO: null 대신 computed로 restOfTodos를 만드세요.
+        // 결과: +1 버튼을 누르면 'method 실행'만 계속 찍히고 'computed 실행'은 처음 한 번만 찍힘
+        const restOfTodos = computed(() => {
+          console.log('computed 실행')
+          return todos.value.length > 0 ? '아직 남았다' : '퇴근!'
+        })
+
+        // method: 화면을 다시 그릴 때마다 실행
+        const getRestOfTodos = function () {
+          console.log('method 실행')
+          return todos.value.length > 0 ? '아직 남았다' : '퇴근!'
+        }
+
+        // computed 주의사항: 반환 값은 읽기 전용
+        const a = ref(0)
+        const abc = computed(() => {
+          return a.value + 1
+        })
+        console.log(abc.value) // 1
+        // 아래 코드는 콘솔에 경고 발생
+        // [Vue warn] Write operation failed: computed value is readonly
+        console.log(abc.value++) // 1
+
+
+        return {
+          todos,
+          restOfTodos,
+          getRestOfTodos,
+          count
+        }
+      }
+    })
+
+    app.mount('#app')
+  </script>
+</body>
+
+</html>
