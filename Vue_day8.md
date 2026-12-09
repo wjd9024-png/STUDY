@@ -293,6 +293,107 @@ router.beforeEach((to, from) => {
 - 오타 주의: 라우트 이름 `'LogInView'` vs `'LoginView'` (대소문자 하나로 가드가 안 걸림), `window.alert` (대문자 `Window`는 에러)
 - 화면에 로그인 상태 보여주기: `App.vue` nav에서 `v-if="accountStore.isLogin"`으로 SignUp/LogIn ↔ Logout 전환
 
+## 8. 과제 9-4 보충 — 전체 잠금 가드, 작성자 이름, 로그인 상태 computed
+
+### 8-1. "로그인 안 했으면 무조건 로그인 페이지로" (허용 목록 방식)
+
+처음엔 막을 페이지를 하나씩 나열했다가 두 번 틀렸다.
+
+```js
+if (to.name === 'home' && !store.isAuthenticated)                      // ❌ /create는 안 막힘
+if (to.name === 'home' && to.name === 'create' && ...)                // ❌ 항상 false → 아무것도 안 막힘
+```
+
+- `to.name`은 한 번에 **값 하나**만 가진다 → `'home'`이면서 `'create'`일 수 없으니 `&&`는 항상 false (나열하려면 `||`)
+- 막을 페이지를 나열하면 페이지가 늘 때마다 빠뜨리기 쉬움 → **거꾸로, 들어가도 되는 페이지만 적는다**
+
+```js
+router.beforeEach((to, from) => {
+  const store = useAuthStore()
+  const allowList = ['signin', 'signup']          // 로그인 없이 허용할 페이지
+
+  if (!allowList.includes(to.name) && !store.isAuthenticated) {
+    return { name: 'signin' }
+  }
+})
+```
+
+- 로그인·회원가입 페이지를 허용 목록에 안 넣으면 → signin으로 보냄 → 또 막힘 → **무한 리다이렉트**
+- "이미 로그인했으면 signup/signin 못 들어감"은 각 라우트의 `beforeEnter`로 따로 처리 (전역 가드와 역할 분리)
+
+### 8-2. 목록에 작성자 이름 보여주기 — `source`
+
+```python
+# articles/serializers.py
+class ArticleListSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+
+    class Meta:
+        model = Article
+        fields = ('pk', 'title', 'content', 'username')
+```
+
+```html
+<!-- ArticleList.vue -->
+<p>작성자: {{ article.username }}</p>
+```
+
+- `user` FK를 그대로 내보내면 **pk 숫자(1, 2...)** 만 나옴
+- `source='user.username'` → 연결된 User 객체를 따라가서 username을 꺼냄, 출력 전용이니 `read_only=True`
+- 새 필드를 만들었으면 `fields`에도 **반드시 이름을 넣어야** 응답에 포함된다
+
+### 8-3. makemigrations 안내 메시지는 에러가 아니다
+
+```
+Your models in app(s): 'articles' have changes that are not yet reflected in a migration ...
+```
+
+- 모델만 고치고 `migrate`만 돌렸을 때 나오는 **안내** → `makemigrations` 먼저, 그다음 `migrate`
+- 확인: `migrations/` 폴더에 `0002_article_user.py`가 생겼는지, `showmigrations`에 `[X]`가 찍혔는지
+
+### 8-4. 로그인 여부: `ref`로 직접 관리 vs `computed`로 계산
+
+```js
+// 방법 A — ref를 직접 바꿈
+const isAuthenticated = ref(false)
+// 로그인 성공 시
+token.value = res.data.key
+isAuthenticated.value = true          // 잊으면 상태가 어긋남, 로그아웃 때도 false로 돌려야 함
+
+// 방법 B — 토큰에서 계산 (최종 선택)
+const isAuthenticated = computed(() => token.value ? true : false)
+```
+
+| | 방법 A (`ref`) | 방법 B (`computed`) |
+|---|---|---|
+| 값의 출처 | 따로 저장하는 두 번째 상태 | `token` 하나에서 파생 |
+| 로그인/로그아웃 시 | `true`/`false`를 매번 직접 대입 | 토큰만 바꾸면 자동 |
+| 어긋날 위험 | 토큰은 있는데 `false` 같은 불일치 가능 | 없음 |
+
+- 진짜 상태는 **토큰 하나**, 로그인 여부는 거기서 계산되는 값 → `computed`가 자연스럽다
+- dj-rest-auth 회원가입(`/accounts/signup/`) 응답에도 `key`가 오므로, 가입하자마자 토큰을 저장해 바로 로그인 상태로 만들 수 있다
+
+### 8-5. 여러 요소를 한꺼번에 숨기기 — `<template v-if>`
+
+```html
+<nav>
+  <RouterLink to="/">Home</RouterLink>
+  <template v-if="!authStore.isAuthenticated">
+    | <RouterLink to="/signup">SignUp</RouterLink>
+    | <RouterLink to="/signin">SignIn</RouterLink>
+  </template>
+</nav>
+```
+
+| 시도 | 결과 |
+|---|---|
+| `v-if`를 각 `<RouterLink>`에만 붙임 | 링크는 사라지지만 구분자 `\|`는 남아 `Home \| \|` |
+| `<template>`으로 감싸고 `v-if` 빠뜨림 | 일반 HTML `<template>`로 출력돼 **안의 내용이 아예 안 보임** |
+| `<template v-if="...">` | 링크와 `\|`가 함께 보였다/숨었다 ✅ |
+
+- `v-if`는 **붙은 태그 하나**에만 적용 → 태그 밖 글자(`|`)는 별개
+- `<template>`은 렌더링 결과에 남지 않는 **보이지 않는 묶음** → 여러 요소를 같은 조건으로 묶을 때 사용 (단, 지시어가 있어야 Vue가 처리)
+
 ## 핵심 정리
 
 | 개념 | 설명 |
@@ -306,6 +407,10 @@ router.beforeEach((to, from) => {
 | store에서 라우터 | `useRouter()` ❌ → `import router from '@/router'` ✅ |
 | persist | 토큰을 localStorage에 저장해 새로고침 후에도 로그인 유지 |
 | 가드 | `beforeEach`(전역) / `beforeEnter`(라우트별) |
+| 허용 목록 가드 | `!allowList.includes(to.name) && !isAuthenticated` → 로그인 페이지로 |
+| `source='user.username'` | FK의 pk 대신 작성자 이름을 응답에 포함 |
+| 로그인 여부 | `ref` 직접 관리보다 `computed(() => !!token)`로 토큰에서 계산 |
+| `<template v-if>` | 여러 요소(링크 + 구분자)를 한 조건으로 묶어 숨김 |
 | 디버깅 순서 | 상태 코드 → `err.response.data` → 서버 터미널 |
 
 > **오늘의 핵심:** 로그인하면 서버가 토큰을 주고, Vue는 그 토큰을 store에 저장(persist)해 두었다가 **모든 요청 헤더에 `Token <키>`로 실어 보낸다** — 하나라도 빠지면 401.
